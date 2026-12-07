@@ -2,17 +2,43 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [develop]
+    branches: [main, develop, "release/**", "hotfix/**"]
   pull_request:
     branches: [main, develop]
+    types: [opened, synchronize, reopened, edited, ready_for_review, closed]
+  workflow_dispatch:
+    inputs:
+      confirmed_local_tests:
+        description: "I confirm that I have run all integration tests locally and they passed"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
   pull-requests: write
+  checks: write
 
 jobs:
   ci-cd:
     uses: winccoa-tools-pack/.github/.github/workflows/reusable-ci-cd.yml@main
     with:
-      project_type: vscode
+      build_command: "npm run compile"
+      enable_coverage: true
+      enable_xvfb: true
+      # The WinCC OA Docker integration tests are disabled until a working Docker setup exists (winccoa-tools-pack/.github#117).
+      enable_integration_tests: false
     secrets: inherit
+
+  # Integration tests are manual until a working Docker setup exists.
+  # This job only reminds PR authors; it never fails the pipeline.
+  limited-tests-notice:
+    name: Limited tests notice
+    needs: [ci-cd]
+    if: ${{ needs.ci-cd.result == 'success' }}
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: winccoa-tools-pack/.github/.github/workflows/reusable-limited-tests-notice.yml@main
+    with:
+      integration_command: npm run test:integration

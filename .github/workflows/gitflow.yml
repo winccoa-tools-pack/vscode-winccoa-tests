@@ -2,14 +2,29 @@ name: GitFlow (Upmerge main → develop via PR)
 
 on:
   push:
-    branches: [main]
-  workflow_dispatch: {}
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print what would be merged, change nothing"
+        type: boolean
+        default: true
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   upmerge:
+    # The reusable workflow prefers REPO_ADMIN_TOKEN and falls back to the
+    # winccoa-tools-pack-bot app token (BOT_CLIENT_ID variable / BOT_PRIVATE_KEY secret).
+    # Pushes by the bot app do not start workflows (org .github issue 121).
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
     uses: winccoa-tools-pack/.github/.github/workflows/reusable-gitflow-upmerge.yml@main
     secrets: inherit
+    with:
+      # Merge commit (not squash) keeps main's history reachable from develop.
+      auto_merge_method: MERGE
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}

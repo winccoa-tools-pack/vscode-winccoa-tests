@@ -1,41 +1,161 @@
-name: Pre-Release (Develop)
+name: Pre-Release (Alpha)
 
 on:
-    workflow_run:
-        workflows:
-            - "CI/CD Pipeline"
-            - "Integration Tests - WinCC OA"
-        types:
-            - completed
-        branches:
-            - develop
-    workflow_dispatch:
-        inputs: {}
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+  workflow_dispatch:
+    inputs: {}
+
+concurrency:
+  group: prerelease-alpha-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
-    contents: write
-    pull-requests: write
-    packages: write
-    actions: write
-    checks: write
-    issues: write
+  contents: write
+  pull-requests: write
+  packages: write
+  actions: write
+  checks: write
+  issues: write
 
 jobs:
-    pre-release:
-        if: |
-            github.event_name == 'workflow_dispatch' ||
-            github.event.workflow_run.conclusion == 'success'
-        uses: winccoa-tools-pack/.github/.github/workflows/reusable-prerelease.yml@main
-        with:
-            target_branch: develop
-            project_type: vscode
-        secrets: inherit
+  wait-required-workflows:
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    uses: winccoa-tools-pack/.github/.github/workflows/wait-for-workflows-reusable.yml@main
+    with:
+      sha: ${{ github.event.pull_request.head.sha }}
+      workflows: |
+        CI/CD Pipeline
+        PR Labels
+      timeout_seconds: 1800
+      poll_interval_seconds: 10
 
-    cleanup-old-prereleases:
-        needs: [pre-release]
-        if: always() && needs.pre-release.result == 'success'
-        uses: winccoa-tools-pack/.github/.github/workflows/reusable-cleanup-prereleases-by-branch.yml@main
+  changelog-preview:
+    name: Changelog preview (comment)
+    needs: [wait-required-workflows]
+    if: >-
+      ${{
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.base.ref == 'main' &&
+        (startsWith(github.head_ref, 'release/') || startsWith(github.head_ref, 'hotfix/')) &&
+        needs.wait-required-workflows.result == 'success'
+      }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
         with:
-            target_branch: develop
-            keep_latest: 3
-        secrets: inherit
+          fetch-depth: 0
+
+      - name: Use Node.js 20.x
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20.x
+
+      - name: Generate changelog entry
+        id: gen
+        uses: winccoa-tools-pack/.github/.github/actions/generate-changelog@main
+
+      - name: Upsert PR comment
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const marker = '<!-- winccoa-changelog-preview -->';
+            const entry = (${{ toJSON(steps.gen.outputs.changelog) }} ?? '').trim();
+
+            if (!entry) {
+              core.warning('No changelog entry generated; skipping PR comment.');
+              return;
+            }
+
+            const pr = context.payload.pull_request;
+            if (!pr) {
+              core.warning('No pull_request payload; skipping PR comment.');
+              return;
+            }
+
+            const body = [
+              marker,
+              '### 📝 Suggested CHANGELOG entry (auto-generated)',
+              '',
+              'This is generated from commit messages (Conventional Commits). Please review and edit `CHANGELOG.md` if needed.',
+              '',
+              '```markdown',
+              entry,
+              '```',
+            ].join('\n');
+
+            const { owner, repo } = context.repo;
+            const issue_number = pr.number;
+
+            const comments = await github.rest.issues.listComments({
+              owner,
+              repo,
+              issue_number,
+              per_page: 100,
+            });
+
+            const existing = comments.data.find(c => typeof c.body === 'string' && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+              core.notice(`Updated changelog preview comment (#${existing.id}).`);
+            } else {
+              const created = await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
+              core.notice(`Created changelog preview comment (#${created.data.id}).`);
+            }
+
+  pre-release:
+    needs: [wait-required-workflows]
+    if: ${{ always() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.wait-required-workflows.result == 'success')) }}
+    uses: winccoa-tools-pack/.github/.github/workflows/reusable-prerelease.yml@main
+    with:
+      target_branch: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
+      validate_release_branch: ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/v') }}
+      project_type: vscode
+    secrets: inherit
+
+  cleanup-old-prereleases:
+    needs: [pre-release]
+    if: always() && needs.pre-release.result == 'success'
+    uses: winccoa-tools-pack/.github/.github/workflows/reusable-cleanup-prereleases-by-branch.yml@main
+    with:
+      target_branch: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
+      keep_latest: 1
+    secrets: inherit
+
+  notify-success:
+    runs-on: ubuntu-latest
+    needs: [pre-release, cleanup-old-prereleases]
+    if: success()
+    steps:
+      - name: Success Notification
+        run: |
+          echo "🧪 Alpha pre-release ${{ needs.pre-release.outputs.tag }} created successfully!"
+          echo "📦 Tested VSIX attached to the GitHub pre-release"
+          echo "🔍 Available for testing and validation"
+          echo "📝 Auto-generated from a main-target PR (release/hotfix)"
+          echo ""
+          echo "🔗 Pre-release URL: https://github.com/${{ github.repository }}/releases/tag/${{ needs.pre-release.outputs.tag }}"
+          echo ""
+          echo "🧪 Test the pre-release and provide feedback!"

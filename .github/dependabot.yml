@@ -6,12 +6,24 @@ updates:
   # Enable version updates for npm (Node.js dependencies)
   - package-ecosystem: "npm"
     directory: "/"
+    # typescript-eslint does not accept TypeScript 7 yet.
+    # @types/vscode must match engines.vscode (vsce package fails otherwise), so it is bumped by hand together with the engine.
+    # @types/node follows the Node.js runtime of the oldest supported VS Code, so major bumps are done by hand.
+    # Remove these rules when the TypeScript 7 upgrade (see the open tracking issue of this repository) is done.
+    ignore:
+      - dependency-name: "typescript"
+        versions: [">=7.0.0"]
+      - dependency-name: "@types/vscode"
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     schedule:
       interval: "weekly"
       day: "monday"
       time: "09:00"
       timezone: "Europe/Prague"
     open-pull-requests-limit: 10
+    # Automatically rebase PRs when base branch changes
+    rebase-strategy: "auto"
     commit-message:
       prefix: "deps"
       prefix-development: "deps-dev"
@@ -19,6 +31,8 @@ updates:
     labels:
       - "dependencies"
       - "size/small"
+      # ensure that the PR are approved and merged automatically if the CI checks are passed
+      - "merge-in-3-days-without-review"
     # Group related updates together
     groups:
       # Group all TypeScript related dependencies
@@ -30,20 +44,17 @@ updates:
         update-types:
           - "minor"
           - "patch"
-      
-      
+
       # Group testing dependencies
       testing:
         patterns:
           - "*test*"
-          - "*jest*"
           - "*mocha*"
-          - "*chai*"
-          - "@types/node"
+          - "@vscode/test-*"
         update-types:
           - "minor"
           - "patch"
-      
+
       # Group development tools
       dev-tools:
         patterns:
@@ -51,7 +62,8 @@ updates:
           - "prettier*"
           - "@typescript-eslint/*"
           - "webpack*"
-          - "esbuild*"
+          - "ts-loader"
+          - "@vscode/vsce"
         update-types:
           - "minor"
           - "patch"
@@ -65,6 +77,8 @@ updates:
       time: "09:30"
       timezone: "Europe/Prague"
     open-pull-requests-limit: 5
+    # Automatically rebase PRs when base branch changes
+    rebase-strategy: "auto"
     commit-message:
       prefix: "ci"
       include: "scope"

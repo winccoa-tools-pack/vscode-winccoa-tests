@@ -109,9 +109,6 @@
 - name: dependencies
   color: "0366d6"
   description: "Pull requests that update dependencies"
-- name: dependabot/patch
-  color: "bfe5bf"
-  description: "Dependabot patch updates"
 - name: size/small
   color: "6f42c1"
   description: "Small change size"

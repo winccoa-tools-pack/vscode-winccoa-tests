@@ -5,6 +5,53 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-23
+
+### Added
+
+- Add rebase-open-prs workflow (#45)
+
+### Fixed
+
+- align test extension branch protection (#93)
+- auto-merge major Dependabot updates (#87)
+- use org publisher and pin core dependency (#62)
+- add branch protection rulesets from template
+- correct reusable workflow path (repo is .github)
+- correct reusable workflow paths
+- add missing coverage test scripts
+
+### Changed
+
+- bump crazy-max/ghaction-github-labeler from 6 to 7 (#63)
+- deps-dev(deps-dev): bump the dev-tools group across 1 directory with 2 updates (#94)
+- deps-dev(deps-dev): bump flatted from 3.3.3 to 3.6.1 (#90)
+- deps-dev(deps-dev): bump browserslist from 4.28.1 to 4.30.0 (#83)
+- deps-dev(deps-dev): bump brace-expansion from 1.1.12 to 1.1.22 (#84)
+- deps-dev(deps-dev): bump @humanfs/node from 0.16.7 to 0.16.8 (#85)
+- deps-dev(deps-dev): bump glob from 14.0.6 to 15.0.9 (#67)
+- deps-dev(deps-dev): bump glob from 13.0.7 to 14.0.6 (#78)
+- bump smol-toml and markdownlint-cli (#81)
+- bump serialize-javascript, mocha and terser-webpack-plugin (#95)
+- deps-dev(deps-dev): bump @vscode/test-cli (#69)
+- deps-dev(deps-dev): bump qs from 6.14.1 to 6.17.2 (#76)
+- deps-dev(deps-dev): bump terser from 5.44.1 to 5.51.4 (#72)
+- deps-dev(deps-dev): bump fast-uri from 3.1.0 to 3.1.9 (#73)
+- deps-dev(deps-dev): bump @winccoa-tools-pack/npm-winccoa-core (#65)
+- deps-dev(deps-dev): bump cross-spawn from 7.0.6 to 7.1.2 (#79)
+- deps-dev(deps-dev): bump @types/node (#64)
+- deps-dev(deps-dev): bump typescript from 5.9.3 to 6.0.3 (#66)
+- deps-dev(deps-dev): bump typescript-eslint from 8.52.0 to 8.76.0 (#68)
+- deps-dev(deps-dev): bump baseline-browser-mapping from 2.9.12 to 2.11.46 (#86)
+- bump css-what and @vscode/vsce (#71)
+- add pull request activity labels (#88)
+- align .github with the template (workflows, rulesets, settings) (#60)
+- use org changelog actions, drop local copies (#59)
+- remove template VISION + refresh README (#57)
+- update package-lock.json for @types/vscode 1.110.0
+- add missing workflow files
+- migrate to org-level reusable workflows
+
 ## [1.0.15] - 2026-03-22
 
 ### Fixed

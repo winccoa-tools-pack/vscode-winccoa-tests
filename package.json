@@ -154,7 +154,7 @@
     "@types/node": "22.x",
     "@types/vscode": "^1.110.0",
     "@vscode/test-cli": "^0.0.16",
-    "@vscode/test-electron": "^2.5.2",
+    "@vscode/test-electron": "^4.0.0",
     "@vscode/vsce": "^4.1.1",
     "@winccoa-tools-pack/npm-winccoa-core": "2.0.11",
     "copyfiles": "^2.4.1",

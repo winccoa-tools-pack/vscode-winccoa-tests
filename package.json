@@ -165,7 +165,7 @@
     "prettier": "^3.10.3",
     "source-map": "^0.8.0-beta.0",
     "ts-loader": "^9.5.1",
-    "tsx": "^4.21.0",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
     "webpack": "^5.114.4",

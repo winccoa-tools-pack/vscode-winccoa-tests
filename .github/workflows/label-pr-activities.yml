@@ -15,6 +15,6 @@ permissions:
 
 jobs:
   label:
-    uses: winccoa-tools-pack/.github/.github/workflows/reusable-label-activities-check-v2.yml@v1.0.0
+    uses: winccoa-tools-pack/.github/.github/workflows/reusable-label-activities-check-v2.yml@v1.0.1
     secrets:
       BOT_PRIVATE_KEY: ${{ secrets.BOT_PRIVATE_KEY }}

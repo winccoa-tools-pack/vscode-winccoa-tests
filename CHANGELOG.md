@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-30
+
+### Fixed
+
+- update PR activity workflow to v1.0.1 (#108)
+
+### Changed
+
+- deps-dev(deps-dev): bump @eslint/js from 9.39.2 to 10.0.1 (#27)
+- deps-dev(deps-dev): bump source-map from 0.8.0-beta.0 to 0.8.0 (#107)
+- deps-dev(deps-dev): bump tsx from 4.21.0 to 4.23.16 (#106)
+- deps-dev(deps-dev): bump eslint from 9.39.2 to 10.17.0 (#102)
+- deps-dev(deps-dev): bump @vscode/test-electron from 2.5.2 to 4.0.0 (#105)
+- deps-dev(deps-dev): bump glob from 15.0.9 to 15.0.12 (#104)
+- deps-dev(deps-dev): bump typescript-eslint from 8.76.0 to 8.77.0 (#101)
+- deps-dev(deps-dev): bump webpack (#100)
+- deps-dev(deps-dev): bump webpack-cli from 5.1.4 to 7.3.4 (#17)
+- pin PR activity workflow to v1.0.0
+
 ## [1.0.15] - 2026-03-22
 
 ### Fixed
